@@ -94,6 +94,11 @@ The same steps work in other Chromium browsers (Edge, Brave, Vivaldi) via their 
 
 Notes:
 
+- **Ctrl+Shift+>** speeds up by 0.1× and **Ctrl+Shift+<** slows down by 0.1×, from any tab
+  without opening the popup (Chrome registers them as `Ctrl+Shift+Period` and
+  `Ctrl+Shift+Comma`, which is `>` and `<` on a US layout). The new speed flashes on the
+  toolbar icon. To change them, or if another extension already holds those keys, go to
+  `chrome://extensions/shortcuts`.
 - With the slider focused, the **arrow keys** nudge the speed by 0.05 and **Home**/**End** jump to
   0.1× and 4.0×.
 - The speed is a single global setting, not per-tab: changing it affects every open granted tab

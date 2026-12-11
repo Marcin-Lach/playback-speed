@@ -11,7 +11,17 @@
 // running — the user can revoke a site from chrome://extensions, and Chrome restores
 // registrations from a previous session at startup — so anything this file remembered
 // between runs would eventually be wrong.
-importScripts('shared/sites.js');
+importScripts('shared/rate.js', 'shared/sites.js');
+
+const RATE_STORAGE_KEY = 'playbackRate';
+
+// How far one press of a keyboard shortcut moves the speed.
+const SHORTCUT_STEP = 0.1;
+const SHORTCUT_DELTAS = { 'speed-up': SHORTCUT_STEP, 'speed-down': -SHORTCUT_STEP };
+
+// How long the new speed stays on the toolbar icon after a shortcut, so the user gets
+// feedback without having to open the popup.
+const BADGE_DURATION_MS = 1500;
 
 const DYNAMIC_SCRIPT_ID = 'user-sites';
 const CONTENT_SCRIPT_FILES = ['shared/rate.js', 'shared/sites.js', 'content.js'];
@@ -140,7 +150,62 @@ function queueSync(reason) {
   return syncQueue;
 }
 
+// Serialises the shortcut steps. Each one reads the stored rate and writes it back, so
+// two presses in quick succession would otherwise both read the same starting value and
+// the second step would be lost.
+let shortcutQueue = Promise.resolve();
+let badgeTimer = null;
+
+function formatRate(rate) {
+  // Two decimals at most, without trailing zeros: 1.5, 1.25, 2.
+  return String(Math.round(rate * 100) / 100);
+}
+
+function flashRateOnBadge(rate) {
+  clearTimeout(badgeTimer);
+  chrome.action.setBadgeText({ text: formatRate(rate) });
+  badgeTimer = setTimeout(() => {
+    badgeTimer = null;
+    chrome.action.setBadgeText({ text: '' });
+  }, BADGE_DURATION_MS);
+}
+
+/**
+ * Moves the global speed by one shortcut step.
+ *
+ * It writes the same storage key the popup writes, so every content script picks it up
+ * through storage.onChanged exactly as it would a slider change. normalizeRate clamps the
+ * top of the range and strips float noise from the addition.
+ */
+async function stepRate(delta) {
+  const stored = await chrome.storage.local.get({
+    [RATE_STORAGE_KEY]: PlaybackSpeedRate.DEFAULT_RATE,
+  });
+  const current = PlaybackSpeedRate.normalizeRate(stored[RATE_STORAGE_KEY]);
+  // Clamped to MIN_RATE before normalising: stepping down from 0.1x lands on 0, which
+  // normalizeRate treats as an invalid value and answers with the 1x default.
+  const next = PlaybackSpeedRate.normalizeRate(
+    Math.max(PlaybackSpeedRate.MIN_RATE, current + delta)
+  );
+  if (next !== current) {
+    await chrome.storage.local.set({ [RATE_STORAGE_KEY]: next });
+  }
+  flashRateOnBadge(next);
+}
+
 // Registered at the top level so Chrome can start this worker for any of them.
+chrome.commands.onCommand.addListener((command) => {
+  const delta = SHORTCUT_DELTAS[command];
+  if (delta === undefined) {
+    return;
+  }
+  shortcutQueue = shortcutQueue
+    .catch(() => {})
+    .then(() => stepRate(delta))
+    .catch((error) => {
+      console.debug(`[Playback Speed Slider] shortcut ${command} failed:`, error);
+    });
+});
 chrome.runtime.onInstalled.addListener(async (details) => {
   await queueSync('install');
   // Nothing works until the user approves at least one site, and on a fresh install

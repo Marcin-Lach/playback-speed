@@ -8,6 +8,16 @@
   "background": {
     "service_worker": "background.js"
   },
+  "commands": {
+    "speed-up": {
+      "suggested_key": { "default": "Ctrl+Shift+Period" },
+      "description": "Speed up by 0.1x"
+    },
+    "speed-down": {
+      "suggested_key": { "default": "Ctrl+Shift+Comma" },
+      "description": "Slow down by 0.1x"
+    }
+  },
   "options_ui": {
     "page": "options/options.html",
     "open_in_tab": false
