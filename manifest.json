@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Playback Speed Slider",
-  "version": "1.3.0",
-  "description": "Control video playback speed from 0.1x to 4.0x with a slider.",
+  "version": "1.4.0",
+  "description": "Control video playback speed from 0.1x to 4.0x with a slider, or step it by 0.1x with Ctrl+Shift+> and Ctrl+Shift+<.",
   "permissions": ["storage", "scripting", "activeTab"],
   "optional_host_permissions": ["https://*/*"],
   "background": {
