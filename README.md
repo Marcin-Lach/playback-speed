@@ -28,8 +28,8 @@ required host permissions at all, so there is nothing Chrome refuses to let go o
 ## Features
 
 - Slider from **0.1× to 4.0×** in 0.05 steps, with a live readout.
-- **Keyboard shortcuts:** Ctrl+Shift+> and Ctrl+Shift+< step the speed by 0.1× from any tab,
-  without opening the popup.
+- **Keyboard shortcuts:** Ctrl+Shift+> and Ctrl+Shift+< step the speed by 0.1×, and
+  Ctrl+Shift+K resets it to 1×, from any tab without opening the popup.
 - Preset buttons for the speeds you actually use: 0.5×, 1×, 1.25×, 1.5×, 1.75×, 2×, 2.5×, 3×.
 - **Add any site from the popup.** On a site that is not enabled yet, the popup offers a button
   to enable it, then a button to reload the page so the slider takes effect.
@@ -101,6 +101,7 @@ Notes:
   `Ctrl+Shift+Comma`, which is `>` and `<` on a US layout). The new speed flashes on the
   toolbar icon. To change them, or if another extension already holds those keys, go to
   `chrome://extensions/shortcuts`.
+- **Ctrl+Shift+K** resets the speed to 1×.
 - With the slider focused, the **arrow keys** nudge the speed by 0.05 and **Home**/**End** jump to
   0.1× and 4.0×.
 - The speed is a single global setting, not per-tab: changing it affects every open granted tab

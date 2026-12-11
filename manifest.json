@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Playback Speed Slider",
-  "version": "1.4.0",
-  "description": "Control video playback speed from 0.1x to 4.0x with a slider, or step it by 0.1x with Ctrl+Shift+> and Ctrl+Shift+<.",
+  "version": "1.5.0",
+  "description": "Control video playback speed from 0.1x to 4.0x. Ctrl+Shift+> and Ctrl+Shift+< step it by 0.1x; Ctrl+Shift+K resets to 1x.",
   "permissions": ["storage", "scripting", "activeTab"],
   "optional_host_permissions": ["https://*/*"],
   "background": {
@@ -16,6 +16,10 @@
     "speed-down": {
       "suggested_key": { "default": "Ctrl+Shift+Comma" },
       "description": "Slow down by 0.1x"
+    },
+    "speed-reset": {
+      "suggested_key": { "default": "Ctrl+Shift+K" },
+      "description": "Reset speed to 1x"
     }
   },
   "options_ui": {

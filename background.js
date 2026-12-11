@@ -17,7 +17,13 @@ const RATE_STORAGE_KEY = 'playbackRate';
 
 // How far one press of a keyboard shortcut moves the speed.
 const SHORTCUT_STEP = 0.1;
-const SHORTCUT_DELTAS = { 'speed-up': SHORTCUT_STEP, 'speed-down': -SHORTCUT_STEP };
+
+// What each command does to the current rate.
+const SHORTCUT_ACTIONS = {
+  'speed-up': (rate) => rate + SHORTCUT_STEP,
+  'speed-down': (rate) => rate - SHORTCUT_STEP,
+  'speed-reset': () => PlaybackSpeedRate.DEFAULT_RATE,
+};
 
 // How long the new speed stays on the toolbar icon after a shortcut, so the user gets
 // feedback without having to open the popup.
@@ -171,13 +177,13 @@ function flashRateOnBadge(rate) {
 }
 
 /**
- * Moves the global speed by one shortcut step.
+ * Applies one shortcut's action to the global speed.
  *
  * It writes the same storage key the popup writes, so every content script picks it up
  * through storage.onChanged exactly as it would a slider change. normalizeRate clamps the
  * top of the range and strips float noise from the addition.
  */
-async function stepRate(delta) {
+async function applyShortcut(action) {
   const stored = await chrome.storage.local.get({
     [RATE_STORAGE_KEY]: PlaybackSpeedRate.DEFAULT_RATE,
   });
@@ -185,7 +191,7 @@ async function stepRate(delta) {
   // Clamped to MIN_RATE before normalising: stepping down from 0.1x lands on 0, which
   // normalizeRate treats as an invalid value and answers with the 1x default.
   const next = PlaybackSpeedRate.normalizeRate(
-    Math.max(PlaybackSpeedRate.MIN_RATE, current + delta)
+    Math.max(PlaybackSpeedRate.MIN_RATE, action(current))
   );
   if (next !== current) {
     await chrome.storage.local.set({ [RATE_STORAGE_KEY]: next });
@@ -195,13 +201,13 @@ async function stepRate(delta) {
 
 // Registered at the top level so Chrome can start this worker for any of them.
 chrome.commands.onCommand.addListener((command) => {
-  const delta = SHORTCUT_DELTAS[command];
-  if (delta === undefined) {
+  const action = SHORTCUT_ACTIONS[command];
+  if (!action) {
     return;
   }
   shortcutQueue = shortcutQueue
     .catch(() => {})
-    .then(() => stepRate(delta))
+    .then(() => applyShortcut(action))
     .catch((error) => {
       console.debug(`[Playback Speed Slider] shortcut ${command} failed:`, error);
     });
